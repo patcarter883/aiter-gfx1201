@@ -32,7 +32,7 @@ def get_config(
         "gmm",
         "ptgmm",
         "nptgmm",
-    }, f"'{gmm_type}' is an invalid GMM variant."
+    }, f"'{gmm_type}' is an invalid GMM variant. It should be in {{'gmm', 'ptgmm', 'nptgmm'}}."
     if not hasattr(get_config, "_config_dict"):
         dev = arch_info.get_arch()
         config_filename = f"{AITER_TRITON_CONFIGS_PATH}/{dev}-GMM.json"
@@ -50,7 +50,11 @@ def get_config(
     assert (
         "default" in get_config._config_dict[gmm_type]
     ), "Default configuration is absent."
-    key = "accumulate" if accumulate else "default"
+    key = (
+        "accumulate"
+        if accumulate and "accumulate" in get_config._config_dict[gmm_type]
+        else "default"
+    )
     return get_config._config_dict[gmm_type][key]
 
 
@@ -116,7 +120,10 @@ def _resolve_gmm_tile(
     cumsum_tile = tl.where(g_mask, tl.cumsum(num_tiles, dtype=INT_TYPE), 0)
     cumsum_m = tl.where(g_mask, tl.cumsum(group_sizes, dtype=INT_TYPE), 0)
     g = tl.sum((cumsum_tile <= tile) & g_mask, dtype=INT_TYPE)
-    tl.device_assert(g < G, "g >= G")
+    tl.device_assert(
+        g < G,
+        "Group index g exceeds number of groups G (g >= G). g should be in [0, G).",
+    )
     prev_mask = g_range < g
     prev_cumsum_m = tl.max(tl.where(prev_mask, cumsum_m, 0))
     prev_cumsum_tile = tl.max(tl.where(prev_mask, cumsum_tile, 0))
@@ -124,7 +131,10 @@ def _resolve_gmm_tile(
     m = g_cumsum_m - prev_cumsum_m
     num_m_tiles_out = tl.cdiv(m, BLOCK_SIZE_M)
     tile_in_mm = tile - prev_cumsum_tile
-    tl.device_assert(tile_in_mm >= 0, "tile_in_mm < 0")
+    tl.device_assert(
+        tile_in_mm >= 0,
+        "Local matrix multiplication tile coordinate can't be negative. It should be in [0, tiles_in_mm).",
+    )
     #      g, m, num_m_tiles,     last_m,        tile_in_mm
     return g, m, num_m_tiles_out, prev_cumsum_m, tile_in_mm
 
