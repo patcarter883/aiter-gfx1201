@@ -34,7 +34,7 @@ git config --global --add safe.directory /workspace
 pip config set global.retries 15
 pip config set global.timeout 120
 retry_cmd 3 pip install -r .github/requirements/triton-test.txt
-.github/scripts/install_triton.sh
+# .github/scripts/install_triton.sh
 pip uninstall -y aiter || true
 retry_cmd 3 pip install --no-build-isolation -e .
 
@@ -43,7 +43,8 @@ echo "==== Verify triton installed by install_triton.sh ===="
 python .github/scripts/verify_triton_pin.py
 
 # Read BUILD_TRITON env var, default to 0. If 1, override the pinned triton wheel with a source build; if 0, use the pinned wheel from triton-test.txt.
-BUILD_TRITON=${BUILD_TRITON:-0}
+# BUILD_TRITON=${BUILD_TRITON:-0}
+BUILD_TRITON=1
 
 if [[ "$BUILD_TRITON" == "1" ]]; then
     echo
@@ -58,7 +59,9 @@ if [[ "$BUILD_TRITON" == "1" ]]; then
         echo "Building triton from source..."
         # Pin triton to a known-good commit to avoid CI breakage from
         # upstream changes (e.g. AMD codegen regressions in triton-lang/triton).
-        TRITON_COMMIT=${TRITON_COMMIT:-756afc06}
+        # TRITON_COMMIT=${TRITON_COMMIT:-756afc06}
+        # Commit from June 11th, 2026 - Advance version 3.7.0->3.8.0 (#10583)
+        TRITON_COMMIT='5838701feb5ce8131137b541460058495b23b154'
         git clone https://github.com/triton-lang/triton || true
         cd triton
         git checkout "$TRITON_COMMIT"
