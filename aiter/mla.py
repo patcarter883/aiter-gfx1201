@@ -189,6 +189,12 @@ def mla_decode_fwd(
     cp_rank=0,
 ):
     device = q.device
+    # The asm kernel is built with CP_ROUND_ROBIN=1 and unconditionally reads
+    # g_kv_indptr; for non-CP callers default it to the local kv_indptr so that
+    # (cp_world_size=1, cp_rank=0) degenerates to the plain local-causal path
+    # (g(j)=j, global_len==local_len) instead of dereferencing a null pointer.
+    if g_kv_indptr is None:
+        g_kv_indptr = kv_indptr
     assert logit_cap <= 0, f"{logit_cap=} is not support yet"
     if kv_buffer.dtype != torch.uint8:
         _, _, _, qk_head_dim = kv_buffer.shape
