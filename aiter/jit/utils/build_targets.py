@@ -40,6 +40,7 @@ GFX_CU_NUM_MAP = {
     "gfx942": 304,  # MI300X (SPX, full GPU); MI308X shares gfx942 — use CU_NUM override
     "gfx950": 256,  # MI350
     "gfx1250": 256,  # MI400 placeholder; set CU_NUM explicitly for the target SKU
+    "gfx1201": 64,  # Navi48 full die (RX 9070XT / R9700); override CU_NUM for binned SKUs
 }
 
 
