@@ -41,6 +41,7 @@ GFX_CU_NUM_MAP = {
     "gfx950": 256,  # MI350
     "gfx1250": 256,  # MI400 placeholder; set CU_NUM explicitly for the target SKU
     "gfx1201": 64,  # Navi48 full die (RX 9070XT / R9700); override CU_NUM for binned SKUs
+    "gfx1200": 32,  # Navi44 full die (RX 9060XT / 9060); override CU_NUM for binned SKUs
 }
 
 
